@@ -7,3 +7,7 @@
 5. Communication: publish verified figures, results and limitations; develop an optional interactive scouting prototype.
 
 Acceptance criteria for the modern baseline: executable instructions, documented data provenance, fixed random seeds, unit tests, recorded environment and measured results. No recruitment claims until validated.
+
+## Phase 2 implementation update
+
+The modern baseline and similarity code from milestones 3 and 4 now run on synthetic data. Historical reproduction in milestone 2 remains open pending access to the source database. Before publishing results, compare source counts and exclusions with the original study, inspect cluster sizes and missingness, test across dates and position groups, and review candidate lists with scouts.

@@ -5,3 +5,4 @@ scikit-learn>=1.4,<2
 matplotlib>=3.8,<4
 jupyterlab>=4,<5
 pytest>=8,<10
+threadpoolctl>=3.2,<4

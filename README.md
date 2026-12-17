@@ -22,9 +22,9 @@ The preserved original notebook explores the European Soccer Database, removes i
 | Capability | Status |
 | --- | --- |
 | Historical PCA and K-means analysis | Original research available |
-| Reproducible modern baseline | Planned |
-| Position-specific archetypes and stability analysis | Planned |
-| Player similarity and recruitment filters | Planned |
+| Reproducible modern baseline | Tested on synthetic data |
+| Cluster profiles and seed stability | Implemented |
+| Player similarity | Implemented with optional ID shortlist |
 | Interactive scouting application | Planned |
 
 No modern benchmark results or validated scouting recommendations are claimed yet.
@@ -35,7 +35,7 @@ The original study uses the [European Soccer Database](https://www.kaggle.com/da
 
 ## Methodology
 
-The next research iteration will use explicit feature selection, a documented player snapshot date, missing-data handling, standardized features, PCA where justified, cluster selection and stability checks, and interpretable cluster profiles. Similarity rankings will be evaluated separately and constrained by relevant player roles where reliable position data is available.
+The [profiling pipeline](src/README.md) compares standardized ratings with a PCA representation, scores cluster separation and stability, and ranks candidates independently of cluster membership. Position validation remains open.
 
 ## Repository structure
 
@@ -44,8 +44,8 @@ football-player-profiling/
 ├── notebooks/legacy/     # Preserved original research notebook
 ├── reports/             # Original academic report
 ├── data/README.md       # Data acquisition and provenance
-├── src/README.md        # Planned reusable analytical modules
-├── tests/README.md      # Planned validation and testing strategy
+├── src/README.md        # Pipeline methodology
+├── tests/README.md      # Validation instructions
 ├── docs/roadmap.md      # Research milestones
 ├── requirements.txt    # Initial modern development dependencies
 ├── LICENSE
@@ -65,10 +65,12 @@ source .venv/bin/activate
 # Windows PowerShell (instead of the previous command):
 # .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-jupyter lab
+python -m pytest -q
+# After obtaining the database, use a new output directory for each run
+python -m src.profiling --cutoff 2016-06-30 --output data/processed/baseline
 ```
 
-Read [data/README.md](data/README.md) before running the historical notebook. Its original local paths and older library assumptions are intentionally preserved; it is not guaranteed to execute in the new environment. Dependency ranges are provisional until the modern baseline is tested.
+Read [data/README.md](data/README.md) before running the historical notebook. Its original local paths and older library assumptions are intentionally preserved; it is not guaranteed to execute in the new environment. The full dependency range has not been tested.
 
 ## Research artifacts
 
