@@ -33,6 +33,10 @@ No modern benchmark results or validated scouting recommendations are claimed ye
 
 The original study uses the [European Soccer Database](https://www.kaggle.com/datasets/hugomathien/soccer), covering historical European football from 2008–2016. Player attributes are ratings rather than directly observed match-event performance. The SQLite database is not distributed here. See [data documentation](data/README.md) for acquisition and limitations.
 
+## Historical validation and exploratory analysis
+
+Run the [Phase 3 audit](docs/audit.md) before clustering. It compares the original notebook counts with your local database and reports snapshot coverage, rating quality and correlations. Validation against the original source remains pending.
+
 ## Methodology
 
 The [profiling pipeline](src/README.md) compares standardized ratings with a PCA representation, scores cluster separation and stability, and ranks candidates independently of cluster membership. Position validation remains open.
