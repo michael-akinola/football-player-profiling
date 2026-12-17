@@ -135,3 +135,5 @@ dmypy.json
 *.sqlite
 *.sqlite3
 .venv/
+# Local VS Code workspace settings
+.vscode/
