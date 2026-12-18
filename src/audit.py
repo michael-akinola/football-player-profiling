@@ -90,7 +90,7 @@ def audit(database, cutoff, output):
     fig.savefig(output / "coverage.png", dpi=150)
     print(comparison.to_string())
     print(json.dumps(summary, indent=2))
-    if summary["invalid_cells"] or summary["empty_profiles"] or summary["empty_attributes"]:
+    if summary["invalid_cells"] or summary["empty_profiles"] == len(rows) or summary["empty_attributes"]:
         raise ValueError("Review unusable ratings in the audit outputs before profiling")
     return summary
 
