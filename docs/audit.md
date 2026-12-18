@@ -16,7 +16,7 @@ The [saved notebook](../notebooks/legacy/original_pca_kmeans.ipynb) shows 183,97
 
 - summary.json reports source counts, eligible rows, selected players, missing values and rating age. Source issues can overlap. Check how many players have ratings older than 365 days before using the snapshot for comparisons.
 - coverage.csv and coverage.png show yearly coverage through the cutoff and the chart also shows rating age. A player can appear in multiple years. The final year may be partial.
-- ratings.csv summarizes the latest eligible row per player before imputation. Values outside 0–100 and nonnumeric entries are flagged and excluded from summaries. Invalid cells, fully missing profiles or empty attributes stop the audit after diagnostics are written.
+- ratings.csv summarizes the latest eligible row per player before imputation. Values outside 0–100 and nonnumeric entries are flagged and excluded from summaries. The audit reports empty profiles and profiling excludes them. Invalid cells, an entirely empty cohort or empty attributes stop the audit after diagnostics are written.
 - correlations.csv uses pairwise Pearson correlations with at least three valid observations. Blank entries can reflect insufficient data or constant ratings. Examine closely related dimensions for double counting.
 
 The modern snapshot uses the Phase 2 timestamp and ID tie-break rules without historical rating thresholds. Its size is expected to differ from the original filtered cohort. Compare multiple cutoffs before drawing conclusions about trends. Synthetic tests exercise the workflow only.

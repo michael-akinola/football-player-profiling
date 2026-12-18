@@ -35,7 +35,18 @@ The original study uses the [European Soccer Database](https://www.kaggle.com/da
 
 ## Historical validation and exploratory analysis
 
-Run the [Phase 3 audit](docs/audit.md) before clustering. It compares the original notebook counts with your local database and reports snapshot coverage, rating quality and correlations. Validation against the original source remains pending.
+Run the [Phase 3 audit](docs/audit.md) before clustering. It compares the original notebook counts with your local database and reports snapshot coverage, rating quality and correlations. The June 2016 audit matched the four original count checkpoints.
+
+## Explore player archetypes and similarity in VS Code
+
+Open [Phase 4 scouting](notebooks/Phase-4-scouting.ipynb) with the project Python kernel and select **Run All**. The notebook reads the local [SQLite database](data/README.md), including the Player table for names. Restart the kernel after updating code. Outputs stay in memory until you save the notebook. Clear outputs before sharing player-level data.
+
+The June 30, 2016 audit matched 183,978 source rows, 42 columns, 10,410 complete unique players and 974 players after historical rating thresholds. These counts reproduce the notebook's selection totals only. The modern snapshot contained 11,060 players, four with entirely missing ratings and 4,003 with ratings older than 365 days. Excluding empty rows leaves 11,056 historical profiles. The notebook calculates the exact overlap with stale ratings before reporting the recent population.
+
+- Change **max_days** to test freshness. A player exactly at the cutoff age qualifies. The latest record is used even when empty, so older records cannot silently replace it.
+- Leave **role** unset for all players. To compare verified groups separately, provide a local data/raw/roles.csv with unique player_api_id and role columns (GK or OUT as of the cutoff). Set role to either group and rerun. Unknowns are excluded for that comparison. Combined results can reflect differences between goalkeepers and outfield players.
+- Inspect silhouette, seed stability and cluster size before interpreting group strengths. The notebook adds a 20-attribute model to the two CLI baselines. All three use the same seven-axis evaluation space. The best-scoring fit is exploratory.
+- Enter part of a name in **search**, run that cell, then set **target_id** to a numeric ID and rerun the last code cell. Smaller distances mean closer ratings. Similarity cannot establish transfer suitability.
 
 ## Methodology
 

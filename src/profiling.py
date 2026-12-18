@@ -52,6 +52,35 @@ def snapshot(path, cutoff):
     return rows.drop(columns="rn")
 
 
+def cohort(rows, cutoff, max_age_days=None, roles=None, role=None):
+    """Apply mutually exclusive exclusions before fitting any transformations."""
+    if max_age_days is not None and max_age_days < 0:
+        raise ValueError("Age limit must be nonnegative")
+    ages = (pd.Timestamp(cutoff, tz="UTC") - pd.to_datetime(
+        rows.date, format="mixed", utc=True).dt.normalize()).dt.days
+    if ages.isna().any() or (ages < 0).any():
+        raise ValueError("Expected valid snapshot dates through the cutoff")
+    empty = rows[FIELDS].isna().all(axis=1)
+    keep = ~empty
+    report = dict(snapshot=len(rows), empty=int(empty.sum()), stale=0,
+                  outside_role=0, max_age_days=max_age_days, role=role)
+    if max_age_days is not None:
+        stale = ages > max_age_days
+        report["stale"] = int((keep & stale).sum())
+        report["empty_and_stale"] = int((empty & stale).sum())
+        keep &= ~stale
+    if role is not None:
+        if roles is None or not roles.index.is_unique or role not in ("GK", "OUT"):
+            raise ValueError("Provide unique verified player roles and choose GK or OUT")
+        matches = roles.reindex(rows.index).eq(role).fillna(False)
+        report["outside_role"] = int((keep & ~matches).sum())
+        keep &= matches
+    if not keep.any():
+        raise ValueError("No eligible players after exclusions")
+    report["included"] = int(keep.sum())
+    return rows.loc[keep].assign(age_days=ages[keep]), report
+
+
 def features(rows):
     ratings = rows[FIELDS].apply(pd.to_numeric, errors="raise").astype(float)
     if ((ratings < 0) | (ratings > 100)).any().any():
@@ -66,7 +95,7 @@ def features(rows):
     return z, ratings.isna().sum().to_dict()
 
 
-def compare(z, max_k):
+def compare(z, max_k, raw=None):
     """Compare partitions in a common feature space across repeated starts."""
     x = z.to_numpy()
     limit = min(max_k, len(x) - 1, len(np.unique(x, axis=0)))
@@ -75,7 +104,13 @@ def compare(z, max_k):
     pca = PCA(n_components=0.95, svd_solver="full")
     reduced = pca.fit_transform(x)
     scores, labels = [], {}
-    for name, values in [("full", x), ("pca", reduced)]:
+    spaces = [("full", x), ("pca", reduced)]
+    if raw is not None:
+        if not raw.index.equals(z.index):
+            raise ValueError("Attribute rows must align with player profiles")
+        numeric = raw[FIELDS].astype(float)
+        spaces.append(("attributes", StandardScaler().fit_transform(numeric.fillna(numeric.median()))))
+    for name, values in spaces:
         for k in range(2, min(limit, len(np.unique(values, axis=0))) + 1):
             runs = [KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(values)
                     for seed in range(SEED, SEED + 4)]
@@ -105,8 +140,9 @@ def nearest(z, player, count, eligible=None):
     return distances.rename("distance").sort_index().sort_values(kind="stable").head(count)
 
 
-def run(database, cutoff, output, max_k=8, player=None, count=10, eligible=None):
-    rows = snapshot(database, cutoff)
+def run(database, cutoff, output, max_k=8, player=None, count=10, eligible=None,
+        max_age_days=None):
+    rows, exclusions = cohort(snapshot(database, cutoff), cutoff, max_age_days)
     z, missing = features(rows)
     with threadpool_limits(limits=1):
         scores, labels = compare(z, max_k)
@@ -118,10 +154,10 @@ def run(database, cutoff, output, max_k=8, player=None, count=10, eligible=None)
     output.mkdir(parents=True, exist_ok=False)
     scores.to_csv(output / "comparison.csv", index=False)
     profiles.to_csv(output / "profiles.csv")
-    rows[["date"]].join(z).assign(cluster=labels).to_csv(output / "players.csv")
+    rows[["date", "age_days"]].join(z).assign(cluster=labels).to_csv(output / "players.csv")
     if matches is not None:
         matches.to_csv(output / "candidates.csv")
-    metadata = dict(cutoff=cutoff.isoformat(), players=len(z), missing=missing,
+    metadata = dict(cohort=exclusions, cutoff=cutoff.isoformat(), players=len(z), missing=missing,
                     seeds=list(range(SEED, SEED + 4)), max_k=max_k, target=player,
                     count=count, eligible=eligible, python=platform.python_version(),
                     numpy=np.__version__, pandas=pd.__version__, sklearn=sklearn.__version__)
@@ -136,6 +172,7 @@ if __name__ == "__main__":
     parser.add_argument("--max-k", type=int, default=8)
     parser.add_argument("--player", type=int)
     parser.add_argument("--count", type=int, default=10)
+    parser.add_argument("--max-age-days", type=int)
     parser.add_argument("--eligible", nargs="+", type=int)
     args = parser.parse_args()
     if args.eligible and args.player is None:
