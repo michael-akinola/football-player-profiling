@@ -52,36 +52,49 @@ The June 30, 2016 audit matched 183,978 source rows, 42 columns, 10,410 complete
 
 The [profiling pipeline](src/README.md) compares standardized ratings with a PCA representation, scores cluster separation and stability, and ranks candidates independently of cluster membership. Position validation remains open.
 
-## Repository structure
+## Repository guide
 
-```text
-football-player-profiling/
-├── notebooks/legacy/     # Preserved original research notebook
-├── reports/             # Original academic report
-├── data/README.md       # Data acquisition and provenance
-├── src/README.md        # Pipeline methodology
-├── tests/README.md      # Validation instructions
-├── docs/roadmap.md      # Research milestones
-├── requirements.txt    # Initial modern development dependencies
-├── LICENSE
-└── README.md
-```
+| Goal | Start here |
+| --- | --- |
+| Explore the scouting workflow | [Phase 4 notebook](notebooks/Phase-4-scouting.ipynb) |
+| Prepare the database and check coverage | [Data instructions](data/README.md) and [audit guide](docs/audit.md) |
+| Understand the model | [Pipeline methodology](src/README.md) |
+| Verify changes with synthetic data | [Test guide](tests/README.md) |
+| Trace the original research | [Legacy notebook](notebooks/legacy/original_pca_kmeans.ipynb) and [report](reports/original_research_report.pdf) |
+| Review planned work | [Research roadmap](docs/roadmap.md) |
 
 ## Getting started
 
-Clone the repository and create an isolated Python 3.11 environment:
+### 1. Create the environment
 
-```bash
+Use Python 3.11. From a terminal, clone the project and create a virtual environment.
+
+```sh
 git clone https://github.com/michael-akinola/football-player-profiling.git
 cd football-player-profiling
 python -m venv .venv
-# macOS/Linux
-source .venv/bin/activate
-# Windows PowerShell (instead of the previous command):
-# .venv\Scripts\Activate.ps1
+```
+
+| Terminal | Activation command |
+| --- | --- |
+| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| macOS or Linux (bash or zsh) | `source .venv/bin/activate` |
+
+### 2. Run the tests without the football database
+
+```sh
 python -m pip install -r requirements.txt
+python -m pip check
 python -m pytest -q
-# After obtaining the database, use a new output directory for each run
+```
+
+The tests use temporary fixtures. Passing them verifies pipeline behavior on those examples. Evaluating the quality of real scouting recommendations requires separate evidence.
+
+### 3. Run the historical analysis
+
+Follow the [data instructions](data/README.md) and [audit guide](docs/audit.md) first. Choose a fresh output directory for each run.
+
+```sh
 python -m src.profiling --cutoff 2016-06-30 --output data/processed/baseline
 ```
 
